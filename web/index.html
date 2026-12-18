@@ -1,40 +1,196 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>LED resistor, voltage divider and RC charging calculators · CoolCode</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header class="site-links">
+    <a href="https://coolcode.ca/">← CoolCode.ca</a>
+    <a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a>
+  </header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="intro">
+      <h1>{{TITLE}}</h1>
+      <p>{{DESCRIPTION}}</p>
+      {{COMMITMENTS}}
+    </div>
+    <noscript>
+      <p>Enable JavaScript for the interactive circuits. As a worked example, a 5 V supply and an LED with a 2 V drop leave 3 V across a 330 Ω resistor, giving about 9.09 mA. Check the minimum LED drop, current rating and resistor tolerance before building.</p>
+    </noscript>
+    <section class="bench" aria-label="Circuit workbench" hidden>
+      <div class="switches" role="group" aria-label="Choose a circuit">
+        <button id="tab-led" aria-pressed="true"><span>01</span> LED resistor</button>
+        <button id="tab-divider" aria-pressed="false"><span>02</span> Voltage divider</button>
+        <button id="tab-rc" aria-pressed="false"><span>03</span> RC charging</button>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <div class="panel">
+        <section class="controls" aria-label="Component values">
+          <h2 id="question"></h2>
+          <div class="examples">
+            <label for="example">Example</label>
+            <select id="example"></select>
+            <button id="reset" type="button">Reset</button>
+          </div>
+          <div id="inputs"></div>
+          <p class="hint" id="hint"></p>
+          <p id="error" role="alert" hidden></p>
+        </section>
+        <section class="screen" aria-label="Calculated result and diagram">
+          <div class="display" role="status" aria-live="polite" aria-atomic="true">
+            <span id="quantity"></span><strong id="answer"></strong>
+          </div>
+          <div id="diagram">
+            <svg viewBox="0 0 400 196" role="img" aria-labelledby="diagram-title diagram-desc">
+              <title id="diagram-title">Circuit schematic</title>
+              <desc id="diagram-desc"></desc>
+              <defs>
+                <path id="zig" d="M-33 0h5l4-9 8 18 8-18 8 18 8-18 8 18 8-18 4 9h5"/>
+              </defs>
+              <g class="wire">
+                <path d="M75 32V76M75 120V164H180m-105 0v10m-12 0h24m-20 5h16m-12 5h8"/>
+                <circle cx="75" cy="98" r="22"/>
+                <path d="M69 89H81M75 83V95M69 108H81"/>
+                <circle class="dot" cx="75" cy="164" r="3"/>
+              </g>
+              <text x="75" y="21" text-anchor="middle" id="supply-label"></text>
+              <text x="95" y="186">0 V</text>
+              <g id="series">
+                <g class="wire">
+                  <path d="M75 32H147M213 32H272V82M272 114V164H180"/>
+                  <use href="#zig" x="180" y="32"/>
+                </g>
+                <text x="180" y="67" id="series-label" text-anchor="middle"></text>
+              </g>
+              <g id="led">
+                <g class="wire">
+                  <path class="diode" d="M253 82H291L272 114Z"/>
+                  <path d="M253 114H291"/>
+                  <path class="light" d="M299 86l21-21m-10 0h10v10m-13 22 21-21m-10 0h10v10"/>
+                </g>
+                <text x="295" y="128">LED</text>
+                <text x="295" y="148" id="vf-label"></text>
+                <text x="249" y="83" text-anchor="end">A</text>
+                <text x="249" y="120" text-anchor="end">K</text>
+              </g>
+              <g id="rc">
+                <g class="wire">
+                  <path d="M272 82V91M251 91H293M251 105H293M272 105V114"/>
+                  <path class="light" d="M290 75h10m-5-5v10"/>
+                </g>
+                <text x="305" y="103" id="c-label"></text>
+              </g>
+              <g id="divider">
+                <g class="wire">
+                  <path d="M75 32H180M180 98H292"/>
+                  <use href="#zig" transform="translate(180 65) rotate(90)"/>
+                  <use href="#zig" transform="translate(180 131) rotate(90)"/>
+                  <circle class="dot" cx="180" cy="98" r="4"/>
+                  <circle class="dot" cx="292" cy="98" r="4"/>
+                </g>
+                <text x="196" y="52">R1</text>
+                <text x="196" y="71" id="r1-label"></text>
+                <text x="196" y="128">R2</text>
+                <text x="196" y="147" id="r2-label"></text>
+                <text x="292" y="62">OUT</text>
+                <text class="light" x="292" y="82" id="out-label"></text>
+                <g id="parallel">
+                  <g class="wire">
+                    <use href="#zig" transform="translate(292 131) rotate(90)"/>
+                    <path d="M180 164H292"/>
+                    <circle class="dot" cx="180" cy="164" r="3"/>
+                  </g>
+                  <text x="304" y="128">RL</text>
+                  <text x="304" y="147" id="load-label"></text>
+                </g>
+              </g>
+            </svg>
+          </div>
+          <dl id="stats"></dl>
+        </section>
+      </div>
+      <div class="part-strip" id="chooser" hidden>
+        <div>
+          <label for="choice">Choose an E24 resistor</label>
+          <select id="choice" aria-describedby="choice-hint"></select>
+        </div>
+        <span id="choice-hint" hidden>Changing any LED input resets this list to the smallest suitable part.</span>
+        <div class="band-box">
+          <svg viewBox="0 0 212 52" aria-hidden="true">
+            <g stroke="#234055" stroke-width="2">
+              <path d="M0 24H212V28H0" fill="#abbabd"/>
+              <path d="M36 5H57Q65 10 71 10H141Q147 10 155 5H176Q185 5 185 26T176 47H155Q147 42 141 42H71Q65 42 57 47H36Q27 47 27 26T36 5Z" fill="#e4c99c"/>
+            </g>
+            <g id="bands"><path d="M45 6H55V46H45Z"/><path d="M80 11H90V41H80Z"/><path d="M115 11H125V41H115Z"/><path d="M157 6H167V46H157Z"/></g>
+          </svg>
+          <span id="band-text"></span>
+        </div>
+      </div>
+      <div class="tool-row">
+        <p>Current-limited bench supply only · <span>0.5–5 V DC</span></p>
+        <button type="button" id="print">Print build sheet</button>
+      </div>
     </section>
+
+    <div class="safety">
+      <strong>Before you build</strong>
+      Use a current-limited DC bench supply at 0.5–5 V. Switch the output off before wiring. Limit the supply to 20 mA or less and respect any lower component limits. Check ratings and polarity against the actual data sheets. Keep the examples separate from mains, batteries and board pins.
+    </div>
+
+    <section class="notes" id="sheet" hidden>
+      <div class="build">
+        <h2 id="sheet-title"></h2>
+        <h3>Parts &amp; connections</h3>
+        <p id="parts"></p>
+        <h3>Calculation</h3>
+        <p id="math"></p>
+        <p id="explain"></p>
+        <div class="record">Measured result ____________________ &nbsp; Notes ________________________________</div>
+      </div>
+      <div class="experiment">
+        <h3>Try it</h3>
+        <p id="try"></p>
+        <figure id="graph" hidden>
+          <svg viewBox="0 0 320 145" role="img" aria-labelledby="chart-title">
+            <title id="chart-title">Capacitor charge over five time constants</title>
+            <path d="M42 15H294M42 68H294M42 121H294M42 15V121" fill="none" stroke="currentColor" opacity=".55"/>
+            <text x="1" y="19">100%</text><text x="8" y="72">50%</text><text x="14" y="125">0%</text>
+            <text x="39" y="141">0</text><text x="86" y="141">1τ</text><text x="284" y="141">5τ</text>
+            <path id="curve" fill="none" stroke="currentColor" stroke-width="2.7"/>
+            <circle id="point" r="5" fill="#942806"/>
+          </svg>
+          <figcaption id="marker"></figcaption>
+        </figure>
+        <h3>Model limits</h3>
+        <p id="caution"></p>
+      </div>
+    </section>
+
+    <details>
+      <summary>Reference sheets &amp; formulas</summary>
+      <ul>
+        <li><a href="https://www.digikey.ca/en/resources/conversion-calculators/conversion-calculator-led-series-resistor">DigiKey · LED resistor equation</a> and <a href="https://learn.sparkfun.com/tutorials/polarity/all.pdf#page=2">SparkFun · polarity (PDF)</a></li>
+        <li>Vishay · <a href="https://www.vishay.com/docs/31001/dectable.pdf">E24 values</a> and <a href="https://www.vishay.com/docs/20143/colorcod.pdf">colour bands</a> (PDFs)</li>
+        <li><a href="https://www.analog.com/en/resources/glossary/voltage-divider.html">Analog Devices · voltage dividers</a> and <a href="https://www.ti.com/lit/an/slaa067/slaa067.pdf#page=7">TI · loading a divider (PDF)</a></li>
+        <li><a href="https://wiki.analog.com/university/courses/engineering_discovery/lab_2">Analog Devices · RC charging</a> and <a href="https://www.chemi-con.co.jp/en/catalog/pdf/al-e/al-sepa-e/001-guide/al-precaution-e-2020.pdf#page=1">Nippon Chemi-Con · capacitor precautions (PDF)</a></li>
+        <li><a href="https://www.keysight.com/us/en/assets/7018-03105/application-notes/5990-8888.pdf#page=14">Keysight · DC supply current limits (PDF)</a></li>
+      </ul>
+    </details>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <aside>
+      <strong>Keep experimenting</strong>
+      <a href="https://coolcode.ca/puzzlepress/#theme=circuits&amp;seed=1997">Print a circuits word search</a>
+      <a href="https://coolcode.ca/stationkit/">Plan a weather display</a>
+      <a href="https://coolcode.ca/tidedial/">Make a tide clock</a>
+    </aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>Values stay in this tab and clear on reload. No hardware connection. {{ISSUE_LINK}}</footer>
 </body>
 </html>

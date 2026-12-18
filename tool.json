@@ -1,16 +1,26 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "circuitbench",
+  "title": "Circuit Bench",
+  "description": "Choose an LED resistor, check a loaded voltage divider or time a charging capacitor. Change the parts and print a build sheet.",
+  "category": "projects",
+  "tags": [
+    "electronics",
+    "LED",
+    "Ohm’s law",
+    "resistor colour bands",
+    "voltage divider",
+    "RC circuit",
+    "time constant",
+    "capacitor",
+    "breadboard"
+  ],
+  "icon": "cpu",
+  "url": "/circuitbench/",
+  "source": "https://github.com/jsdyer/circuitbench",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "Your component values and the E24 resistor series drive three low-voltage DC calculations."
   }
 }
